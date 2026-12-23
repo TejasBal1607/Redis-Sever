@@ -1,3 +1,4 @@
+#include "../include/RedisServer.h"
 #include <iostream>
 #include <string>
 
@@ -6,6 +7,7 @@ int main(int argc, char* argv[]) {
     if (argc > 1) {
         port = std::stoi(argv[1]);
     }
+    RedisServer server(port);
     std::cout << "Starting Redis server on port " << port << std::endl;
     return 0;
 }
