@@ -45,4 +45,14 @@ void RedisServer::run() {
     }
 
     std::cout << "Redis server is running on port " << port << ".\n";
+    
+    /* Connection Test code
+    sockaddr_in clientAddr{};
+    socklen_t clientLen = sizeof(clientAddr);
+    int client_socket = accept(server_socket, (struct sockaddr*)&clientAddr, &clientLen);
+    if (client_socket >= 0) {
+        std::cout << "Client connected!\n";
+        close(client_socket);
+    }
+    */
 }
