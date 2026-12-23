@@ -8,6 +8,9 @@ int main(int argc, char* argv[]) {
         port = std::stoi(argv[1]);
     }
     RedisServer server(port);
-    std::cout << "Starting Redis server on port " << port << std::endl;
+    std::cout << "Starting Redis server on port " << port << "\n";
+    
+    server.run();
+    
     return 0;
 }
