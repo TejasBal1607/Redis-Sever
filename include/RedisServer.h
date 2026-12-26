@@ -10,6 +10,8 @@ class RedisServer {
         int server_socket;
         std::atomic<bool> running;
 
+        void setupSignalHandler();
+
     public:
         RedisServer(int port);
         void run();

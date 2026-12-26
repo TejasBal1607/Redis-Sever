@@ -1,4 +1,6 @@
 #include "../include/RedisCommandHandler.h"
+#include "../include/RedisDatabase.h"
+
 #include <vector>
 #include <sstream>
 #include <algorithm>
@@ -59,6 +61,17 @@ std::string RedisCommandHandler::processCommand(const std::string& commandline) 
     std::string cmd = tokens[0];
     std::transform(cmd.begin(), cmd.end(), cmd.begin(), ::toupper);
     std::ostringstream response;
+
+    RedisDatabase& db = RedisDatabase::getInstance();
+
+    if(cmd == "PING"){
+        response << "+PONG\r\n";
+    }
+    else if(cmd == "ECHO"){
+    }
+    else{
+        response << "-Error: Unknown command '" << cmd << "'\r\n";
+    }
 
     return response.str();
 }

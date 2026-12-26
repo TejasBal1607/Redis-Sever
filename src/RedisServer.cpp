@@ -1,5 +1,7 @@
 #include "../include/RedisServer.h"
 #include "../include/RedisCommandHandler.h"
+#include "../include/RedisDatabase.h"
+
 #include <iostream>
 #include <sys/socket.h>
 #include <unistd.h>
@@ -7,11 +9,26 @@
 #include <thread>
 #include <vector>
 #include <cstring>
+#include <csignal>
+
 
 static RedisServer* globalServer = nullptr;
 
+void signalHandler(int signum) {
+    if (globalServer) {
+        std::cout << "Caught signal " << signum << ", shutting down server...\n";
+        globalServer->shutdown();
+    }
+    exit(signum);
+}
+
+void RedisServer::setupSignalHandler() {
+    signal(SIGINT, signalHandler);
+}
+
 RedisServer::RedisServer(int port) : port(port), server_socket(-1), running(true) {
     globalServer = this;
+    setupSignalHandler();
 }
 
 void RedisServer::shutdown() {
@@ -50,15 +67,13 @@ void RedisServer::run() {
 
     std::cout << "Redis server is running on port " << port << ".\n";
     
-    /* Connection Test code
-    sockaddr_in clientAddr{};
-    socklen_t clientLen = sizeof(clientAddr);
-    int client_socket = accept(server_socket, (struct sockaddr*)&clientAddr, &clientLen);
-    if (client_socket >= 0) {
-        std::cout << "Client connected!\n";
-        close(client_socket);
-    }
-    */
+    // sockaddr_in clientAddr{};
+    // socklen_t clientLen = sizeof(clientAddr);
+    // int client_socket = accept(server_socket, (struct sockaddr*)&clientAddr, &clientLen);
+    // if (client_socket >= 0) {
+    //     std::cout << "Client connected!\n";
+    //     close(client_socket);
+    // }
 
 
     std::vector<std::thread> threads;
@@ -92,4 +107,12 @@ void RedisServer::run() {
     for (auto& t : threads) {
         if (t.joinable()) t.join();
     }
+
+    if(RedisDatabase::getInstance().dump("dump.my_rdb")){
+        std::cout << "Database dumped to dump.my_rdb successfully.\n";
+    }
+    else{
+        std::cerr << "Error: Failed to dump database to dump.my_rdb\n";
+    }
+
 }
