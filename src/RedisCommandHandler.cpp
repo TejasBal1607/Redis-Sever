@@ -2,6 +2,7 @@
 #include <vector>
 #include <sstream>
 #include <algorithm>
+#include <iostream>
 
 //RESP parser
 std::vector<std::string> parseRESPCommand(const std::string& input){
@@ -49,6 +50,11 @@ RedisCommandHandler::RedisCommandHandler() {}
 std::string RedisCommandHandler::processCommand(const std::string& commandline) {
     auto tokens = parseRESPCommand(commandline);
     if(tokens.empty()) return "-Error: Empty command\r\n";
+
+    std::cout << "Received command: " << commandline << std::endl;
+    for(auto& token : tokens){
+        std::cout << "Token: " << token << std::endl;
+    }
 
     std::string cmd = tokens[0];
     std::transform(cmd.begin(), cmd.end(), cmd.begin(), ::toupper);
